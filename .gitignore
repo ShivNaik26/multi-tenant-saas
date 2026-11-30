@@ -30,3 +30,5 @@ env/
 
 # Python cache
 __pycache__/
+lambda-package/
+lambda-deployment.zip
