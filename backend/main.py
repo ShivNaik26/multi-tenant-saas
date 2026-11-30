@@ -157,7 +157,7 @@ def update_task(
     task: TaskUpdate,
     tenant_id: str = Depends(get_tenant_id)
 ):
-    updates = task.dict(exclude_unset=True)
+    updates = task.model_dump(exclude_unset=True)
 
     if not updates:
         raise HTTPException(
