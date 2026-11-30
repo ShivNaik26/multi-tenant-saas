@@ -1,46 +1,44 @@
 # Multi-Tenant SaaS API
 
-A locally developed Multi-Tenant SaaS backend built using **Python, FastAPI, PostgreSQL, Docker, and AWS Cognito**.
+A locally developed multi-tenant SaaS backend built using **Python, FastAPI, PostgreSQL, Docker, and AWS Cognito**.
 
-The project demonstrates user authentication, tenant-based data isolation, and secure task management through REST APIs.
+The project demonstrates authentication, tenant-based data isolation, and secure task management through REST APIs.
 
-## Project Overview
+## 1. Project Overview
 
-This project implements a multi-tenant backend where multiple companies can use the same application while accessing only their own data.
+This project implements a multi-tenant backend where multiple companies use the same application while accessing only their own data.
 
-Each authenticated user is mapped to a tenant using their AWS Cognito user identity (`sub`).
+Each authenticated user is mapped to a tenant using their AWS Cognito identity (`sub`). The backend retrieves the tenant ID from PostgreSQL and applies tenant-scoped database queries.
 
-The backend retrieves the tenant ID from PostgreSQL and uses it to restrict database queries.
-
-## Architecture
+## 2. Architecture
 
 ```text
-                 Client / Browser
-                        |
-                        v
-                 AWS Cognito
-                 Authentication
-                        |
-                        v
-                 FastAPI Backend
-                        |
-                 JWT Verification
-                        |
-                        v
-               Cognito User Mapping
-                        |
-                        v
-                   PostgreSQL
-                        |
-              +---------+---------+
-              |                   |
-           Company A           Company B
-           Tenant A            Tenant B
-              |                   |
-          Own Tasks            Own Tasks
+Client / Browser
+       |
+       v
+ AWS Cognito
+ Authentication
+       |
+       v
+ FastAPI Backend
+       |
+       v
+ JWT Verification
+       |
+       v
+ Cognito User Mapping
+       |
+       v
+ PostgreSQL
+       |
+   +---+---+
+   |       |
+Tenant A  Tenant B
+   |       |
+Own Tasks Own Tasks
 ```
 
-## Technology Stack
+## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -51,34 +49,32 @@ The backend retrieves the tenant ID from PostgreSQL and uses it to restrict data
 | AWS Cognito | User authentication |
 | SQLAlchemy | Database connectivity |
 | PyJWT | JWT verification |
+| Mangum | FastAPI Lambda adapter |
 | Pytest | Automated testing |
+| GitHub Actions | CI workflow |
 | Git & GitHub | Version control |
 
-## Key Features
+## 4. Key Features
 
 - AWS Cognito authentication.
-- JWT-based identity verification.
-- Automatic user-to-tenant mapping.
-- Multi-tenant data isolation.
+- JWT signature and claims verification.
+- User-to-tenant mapping.
+- Tenant-scoped task access.
 - Task creation, retrieval, updating, and deletion.
 - PostgreSQL database integration.
-- REST API documentation using Swagger UI.
+- Swagger API documentation.
 - Automated API and tenant-isolation tests.
+- GitHub Actions workflow for automated testing.
+- Mangum Lambda handler prepared for deployment packaging.
 
-## Database Structure
+## 5. Database Structure
 
 ### Tenants
-
-Stores company or tenant information.
-
 - `id`
 - `name`
 - `created_at`
 
 ### Users
-
-Stores user information and tenant mapping.
-
 - `id`
 - `tenant_id`
 - `email`
@@ -86,9 +82,6 @@ Stores user information and tenant mapping.
 - `created_at`
 
 ### Tasks
-
-Stores tenant-specific task information.
-
 - `id`
 - `tenant_id`
 - `title`
@@ -96,7 +89,7 @@ Stores tenant-specific task information.
 - `status`
 - `created_at`
 
-## API Endpoints
+## 6. API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -110,11 +103,9 @@ Stores tenant-specific task information.
 | PUT | `/tasks/{task_id}` | Update a task |
 | DELETE | `/tasks/{task_id}` | Delete a task |
 
-Swagger documentation:
+Swagger documentation: `http://127.0.0.1:8000/docs`
 
-`http://127.0.0.1:8000/docs`
-
-## Multi-Tenant Isolation Testing
+## 7. Multi-Tenant Isolation Testing
 
 Two separate company accounts were used for manual testing.
 
@@ -126,179 +117,172 @@ Two separate company accounts were used for manual testing.
 | Company A attempts to update Company B's task | HTTP 404 |
 | Original task records remain unchanged | Verified |
 
-These tests demonstrate tenant-scoped task access for the tested API operations.
+These results demonstrate tenant-scoped access for the tested operations.
 
-## Automated Testing
+## 8. Automated Testing
 
-The project includes automated tests using **Pytest and FastAPI TestClient**.
+The project uses Pytest and FastAPI TestClient.
 
-Run all tests:
+Run the tests:
 
 ```powershell
 python -m pytest -v --timeout=10
 ```
 
-### Test Coverage
+### Test coverage
 
-| Test File | Test Cases | Purpose |
+| Test file | Test cases | Purpose |
 |---|---:|---|
 | `test_auth.py` | 2 | Authentication and invalid token handling |
 | `test_health.py` | 2 | Root and health endpoints |
 | `test_tasks.py` | 6 | Task CRUD and cross-tenant restrictions |
-| `test_tenant_isolation.py` | 2 | Tenant mapping and unmapped user handling |
-| **Total** | **12** | |
+| `test_tenant_isolation.py` | 2 | Tenant mapping and unmapped users |
+| `test_lambda_handler.py` | 1 | Lambda handler response |
+| **Total** | **13** | |
 
-### Latest Test Results
+Previously recorded local test result:
 
 ```text
-12 passed, 0 failed
+13 passed
 ```
 
-The automated tests use mocked database sessions and token verification where applicable. They verify application logic and expected API responses without modifying real database records.
+The automated tests use mocked database sessions and token verification where applicable. They test application logic without modifying real database records. They do not replace integration testing against live services.
 
-They do not replace integration testing against live Cognito and PostgreSQL services.
+## 9. GitHub Actions CI
 
-## Local Setup
+A GitHub Actions workflow is configured at:
 
-### 1. Clone the repository
+```text
+.github/workflows/ci.yml
+```
 
-```bash
+It is configured to run on pushes and pull requests targeting `main`.
+
+The workflow:
+- Checks out the repository.
+- Sets up Python 3.13.
+- Installs development dependencies.
+- Runs the Pytest suite.
+
+**CI status:** Workflow configured. Latest successful GitHub Actions run still needs verification.
+
+## 10. AWS Lambda Packaging
+
+The project includes:
+
+```text
+backend/lambda_handler.py
+```
+
+The handler uses Mangum to adapt the FastAPI application for AWS Lambda.
+
+A local deployment ZIP was prepared:
+
+```text
+lambda-deployment.zip
+```
+
+The generated package and ZIP are excluded from Git using `.gitignore`.
+
+**Important:** The Lambda handler and deployment package were prepared locally. The application has not been deployed to AWS Lambda. API Gateway and RDS integration are also not completed.
+
+## 11. Local Setup
+
+### Clone the repository
+
+```powershell
 git clone https://github.com/ShivNaik26/multi-tenant-saas.git
 cd multi-tenant-saas
 ```
 
-### 2. Create a virtual environment
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
+### Create and activate a virtual environment
 
 ```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
-
-For application dependencies:
+### Install dependencies
 
 ```powershell
 pip install -r backend/requirements.txt
-```
-
-For development and testing dependencies:
-
-```powershell
 pip install -r requirements-dev.txt
 ```
 
-### 4. Start PostgreSQL using Docker
+### Start PostgreSQL
 
-The local development database uses PostgreSQL 16.
+Use PostgreSQL 16 through Docker.
 
-Configure a PostgreSQL container with:
+Local database configuration:
 
 - Database: `saas_db`
 - Username: `saas_admin`
 - Port: `5432`
 
-### 5. Configure environment variables
+### Configure environment variables
 
-Create `backend/.env` locally.
-
-Configure the following variables using your own credentials and values:
+Create `backend/.env` locally:
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
-
 COGNITO_REGION=your_aws_region
 COGNITO_USER_POOL_ID=your_user_pool_id
 COGNITO_CLIENT_ID=your_app_client_id
 COGNITO_DOMAIN=your_cognito_domain
-
 APP_SECRET_KEY=your_private_random_key
 ```
 
-Never commit `.env` or authentication secrets to GitHub.
+Use your own values. Never commit `.env` or authentication secrets.
 
-Configure the Cognito callback URL as:
+Configure the Cognito callback URL:
 
 ```text
 http://127.0.0.1:8000/callback
 ```
 
-### 6. Start FastAPI
-
-From the project root:
+### Start FastAPI
 
 ```powershell
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### 7. Access the application
+Access:
 
-Health check:
+- API: `http://127.0.0.1:8000/`
+- Health: `http://127.0.0.1:8000/health`
+- Swagger: `http://127.0.0.1:8000/docs`
 
-`http://127.0.0.1:8000/health`
-
-Swagger UI:
-
-`http://127.0.0.1:8000/docs`
-
-## Project Structure
+## 12. Project Structure
 
 ```text
 multi-tenant-saas/
-│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── backend/
 │   ├── auth.py
 │   ├── main.py
+│   ├── lambda_handler.py
 │   └── requirements.txt
-│
-├── database/
-├── Docs/
-├── infrastructure/
-│
 ├── tests/
 │   ├── conftest.py
 │   ├── test_auth.py
 │   ├── test_health.py
 │   ├── test_tasks.py
-│   └── test_tenant_isolation.py
-│
+│   ├── test_tenant_isolation.py
+│   └── test_lambda_handler.py
 ├── requirements-dev.txt
 ├── .gitignore
 └── README.md
 ```
 
-## Current Project Status
+## 13. Current Project Status
 
-- Local FastAPI backend implemented.
-- PostgreSQL database running through Docker.
+- FastAPI backend implemented.
+- Local PostgreSQL database configured through Docker.
 - AWS Cognito authentication tested.
-- Tenant mapping implemented using Cognito user identity.
+- User-to-tenant mapping implemented.
 - Task CRUD operations tested.
-- Cross-tenant update and delete restrictions tested.
-- 12 automated tests passing.
-- Source code and documentation uploaded to GitHub.
-
-**Deployment status:** This is currently a locally tested implementation. Deployment to AWS Lambda, API Gateway, and RDS has not been completed.
-
-## Future Improvements
-
-- AWS Lambda integration.
-- Amazon API Gateway integration.
-- Amazon RDS deployment.
-- Production-grade session management.
-- HTTPS and CSRF protection.
-- CI/CD pipeline.
-- Production deployment and monitoring.
-
-## Author
-
-**Shivaprasad Naik**
-
-GitHub: https://github.com/ShivNaik26
-
-Project Repository: https://github.com/ShivNaik26/multi-tenant-saas
+- Cross-tenant access restrictions tested.
+- Automated test suite implemented.
+- Mang
