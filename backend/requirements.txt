@@ -7,3 +7,4 @@ requests
 PyJWT[crypto]
 itsdangerous
 pydantic
+mangum
