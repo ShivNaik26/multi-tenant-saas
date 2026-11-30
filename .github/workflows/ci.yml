@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      DATABASE_URL: postgresql+psycopg2://test:test@localhost:5432/test
       COGNITO_REGION: ap-southeast-2
       COGNITO_USER_POOL_ID: ap-southeast-2_testpool
       COGNITO_CLIENT_ID: test-client-id
