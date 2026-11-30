@@ -51,6 +51,7 @@ The backend retrieves the tenant ID from PostgreSQL and uses it to restrict data
 | AWS Cognito | User authentication |
 | SQLAlchemy | Database connectivity |
 | PyJWT | JWT verification |
+| Pytest | Automated testing |
 | Git & GitHub | Version control |
 
 ## Key Features
@@ -62,6 +63,7 @@ The backend retrieves the tenant ID from PostgreSQL and uses it to restrict data
 - Task creation, retrieval, updating, and deletion.
 - PostgreSQL database integration.
 - REST API documentation using Swagger UI.
+- Automated API and tenant-isolation tests.
 
 ## Database Structure
 
@@ -114,7 +116,7 @@ Swagger documentation:
 
 ## Multi-Tenant Isolation Testing
 
-Two separate company accounts were used for testing.
+Two separate company accounts were used for manual testing.
 
 | Test | Result |
 |---|---|
@@ -125,6 +127,36 @@ Two separate company accounts were used for testing.
 | Original task records remain unchanged | Verified |
 
 These tests demonstrate tenant-scoped task access for the tested API operations.
+
+## Automated Testing
+
+The project includes automated tests using **Pytest and FastAPI TestClient**.
+
+Run all tests:
+
+```powershell
+python -m pytest -v --timeout=10
+```
+
+### Test Coverage
+
+| Test File | Test Cases | Purpose |
+|---|---:|---|
+| `test_auth.py` | 2 | Authentication and invalid token handling |
+| `test_health.py` | 2 | Root and health endpoints |
+| `test_tasks.py` | 6 | Task CRUD and cross-tenant restrictions |
+| `test_tenant_isolation.py` | 2 | Tenant mapping and unmapped user handling |
+| **Total** | **12** | |
+
+### Latest Test Results
+
+```text
+12 passed, 0 failed
+```
+
+The automated tests use mocked database sessions and token verification where applicable. They verify application logic and expected API responses without modifying real database records.
+
+They do not replace integration testing against live Cognito and PostgreSQL services.
 
 ## Local Setup
 
@@ -149,8 +181,16 @@ Activate it on Windows:
 
 ### 3. Install dependencies
 
-```bash
+For application dependencies:
+
+```powershell
 pip install -r backend/requirements.txt
+```
+
+For development and testing dependencies:
+
+```powershell
+pip install -r requirements-dev.txt
 ```
 
 ### 4. Start PostgreSQL using Docker
@@ -192,7 +232,7 @@ http://127.0.0.1:8000/callback
 
 From the project root:
 
-```bash
+```powershell
 python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -216,6 +256,18 @@ multi-tenant-saas/
 │   ├── main.py
 │   └── requirements.txt
 │
+├── database/
+├── Docs/
+├── infrastructure/
+│
+├── tests/
+│   ├── conftest.py
+│   ├── test_auth.py
+│   ├── test_health.py
+│   ├── test_tasks.py
+│   └── test_tenant_isolation.py
+│
+├── requirements-dev.txt
 ├── .gitignore
 └── README.md
 ```
@@ -227,8 +279,9 @@ multi-tenant-saas/
 - AWS Cognito authentication tested.
 - Tenant mapping implemented using Cognito user identity.
 - Task CRUD operations tested.
-- Bidirectional cross-tenant update restrictions tested.
-- Source code uploaded to GitHub.
+- Cross-tenant update and delete restrictions tested.
+- 12 automated tests passing.
+- Source code and documentation uploaded to GitHub.
 
 **Deployment status:** This is currently a locally tested implementation. Deployment to AWS Lambda, API Gateway, and RDS has not been completed.
 
@@ -239,7 +292,6 @@ multi-tenant-saas/
 - Amazon RDS deployment.
 - Production-grade session management.
 - HTTPS and CSRF protection.
-- Automated testing.
 - CI/CD pipeline.
 - Production deployment and monitoring.
 
